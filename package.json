@@ -1,0 +1,17 @@
+{
+  "name": "hono-realtime-practice",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "watch": "bun --watch src/index.ts",
+    "build": "bun build ./src/index.ts --outdir ./dist --target bun",
+    "start": "bun --watch dist/index.js"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.7.2",
+    "hono": "^4.9.6",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
