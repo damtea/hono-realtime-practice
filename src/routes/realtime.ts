@@ -4,7 +4,7 @@ import { Hono } from "hono";
 import { upgradeWebSocket } from "hono/bun";
 import z from "zod";
 import { server } from "..";
-
+const MAX_USERS_PER_TOPIC = 2;
 const realtimeRoute = new Hono();
 const topicConnections = new Map<string, Map<string, ServerWebSocket>>();
 export default realtimeRoute
@@ -22,6 +22,18 @@ export default realtimeRoute
       return {
         onOpen(_, ws) {
           const rawWs = ws.raw as ServerWebSocket;
+          if (!client_id) {
+            console.error(`No client_id provided for topic '${topic}'`);
+            rawWs.close(1008, "client_id is required");
+            return;
+          }
+
+          // Check if topic has reached user limit
+          const topicUsers = topicConnections.get(topic) || new Map();
+          if (topicUsers.size >= MAX_USERS_PER_TOPIC) {
+            rawWs.close(1008, "Room is full");
+            return;
+          }
           rawWs.subscribe(topic);
           if (!topicConnections.has(topic)) {
             topicConnections.set(topic, new Map());
@@ -43,9 +55,9 @@ export default realtimeRoute
               users: onlineUsers,
             })
           );
-          console.log(
-            `Subscribed and Connected to '${topic}. ID: ${client_id}'`
-          );
+          // console.log(
+          //   `Subscribed and Connected to '${topic}. ID: ${client_id}'`
+          // );
         },
         onMessage(event, ws) {
           const rawWs = ws.raw as ServerWebSocket;
